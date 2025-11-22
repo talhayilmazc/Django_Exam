@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Course Details & Mock Exam</title>
+
+    <!-- Basit Bootstrap CDN (internet varsa çalışır) -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    />
+  </head>
+  <body class="container py-4">
+    <h1 class="mb-4">Course Details</h1>
+
+    <p class="lead">
+      This is a sample course page that also contains a mock exam. Answer the
+      questions below and submit to see your score.
+    </p>
+
+    <hr />
+
+    <h2 class="mt-4 mb-3">Mock Exam</h2>
+
+    {% if submitted %}
+    <div class="alert alert-info">
+      <strong>Result:</strong> You scored {{ score }} out of {{ total }}.
+    </div>
+    {% endif %}
+
+    <form method="post" class="mt-3">
+      {% csrf_token %}
+
+      {% for question in questions %}
+      <div class="card mb-3">
+        <div class="card-header">
+          Question {{ forloop.counter }} ({{ question.grade }} point{{ question.grade|pluralize }})
+        </div>
+        <div class="card-body">
+          <p class="card-text">{{ question.text }}</p>
+
+          {% for choice in question.choices.all %}
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="radio"
+              name="question_{{ question.id }}"
+              id="choice_{{ choice.id }}"
+              value="{{ choice.id }}"
+            />
+            <label class="form-check-label" for="choice_{{ choice.id }}">
+              {{ choice.text }}
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% empty %}
+      <p>No questions have been added yet.</p>
+      {% endfor %}
+
+      {% if questions %}
+      <button type="submit" class="btn btn-primary">Submit Exam</button>
+      {% endif %}
+    </form>
+  </body>
+</html>
